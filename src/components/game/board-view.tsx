@@ -9,6 +9,8 @@ export default function BoardView() {
 
   const renderCell = (index: number) => {
     const cell = board[index];
+    const isLastCol = index % 3 === 2;
+    const isLastRow = index >= 6;
     return (
       <button
         key={index}
@@ -22,7 +24,10 @@ export default function BoardView() {
           (gameState.mode == "multiplayer" && connectionStatus !== "connected")
         }
         className={cn(
-          "w-24 h-24 bg-border rounded-lg flex items-center justify-center",
+          "w-24 h-24 bg-border flex items-center justify-center border-black",
+          // Internal grid lines: right border except last column, bottom border except last row
+          !isLastCol && "border-r-2 border-text/30",
+          !isLastRow && "border-b-2 border-text/30",
           "transition-all duration-300 hover:bg-border/80",
           cell === null && status !== "finished" && "hover:scale-105"
         )}
@@ -40,13 +45,16 @@ export default function BoardView() {
 
   return (
     <div className="relative">
-      <div
-        className={cn(
-          "grid grid-cols-3 grid-rows-3 gap-2 transition-opacity duration-500",
-          status === "finished" && "opacity-70"
-        )}
-      >
-        {Array.from({ length: 9 }).map((_, index) => renderCell(index))}
+      {/* Board wrapper with rounded corners and shadow */}
+      <div className="rounded-xl shadow-lg overflow-hidden bg-text/10">
+        <div
+          className={cn(
+            "grid grid-cols-3 grid-rows-3 gap-0 transition-opacity duration-500",
+            status === "finished" && "opacity-100"
+          )}
+        >
+          {Array.from({ length: 9 }).map((_, index) => renderCell(index))}
+        </div>
       </div>
 
       {status === "finished" && (
